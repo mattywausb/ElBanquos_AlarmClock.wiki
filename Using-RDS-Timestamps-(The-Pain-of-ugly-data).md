@@ -24,4 +24,4 @@ Example: When the station sends a time telegram every minute without any disturb
 
 This can be enhanced by tracking multiple values. (Not implemented yet)
 
-Another approach will be to switch to other stations, that may deliver a more stable signal.
+Another approach will be to switch to other stations after a number of unsuccesfull attemps.
