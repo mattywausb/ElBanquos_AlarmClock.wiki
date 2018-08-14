@@ -1,6 +1,5 @@
-RDS deliveres the timestamp not in a coninuous stream but mostly in little peaces.
-
-At least the RDS Module and library I am using is not very good in detecting bad transmissions.
+RDS deliveres the timestamp not in a continuous stream but mostly just in a short burst, every minute.
+Even though RDS includes Parity bits to check and correct for transmission errors at least the RDS Module and library I am using is not very good in detecting bad transmissions.
 Therefore I get a lot of time stamps, that are wrong, due to disturbances in the signal.
 
 (Thankfully I was using a station with a weak signal, so I already got this problmen in prototype development).
