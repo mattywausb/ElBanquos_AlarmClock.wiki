@@ -3,25 +3,28 @@ RDS deliveres the timestamp not in a coninuous stream but mostly in little peace
 At least the RDS Module and library I am using is not very good in detecting bad transmissions.
 Therefore I get a lot of time stamps, that are wrong, due to disturbances in the signal.
 
-(Tankfully I was using a station with a weak signal, so I already got this problmen in prototype development).
+(Thankfully I was using a station with a weak signal, so I already got this problmen in prototype development).
 
-To Build a alarm clock, that will keep track of time by using RDS I implemented a procedure, that will take a long time to find the first valid time but hopefully will filter out all the rubbish. It works as follows:
+To build an alarm clock, that will keep track of time by only using RDS I implemented a procedure, that will evaluate the captured time value very carefully, before applying it to the clock. It works as follows:
 
-For the timestamp we just have as reference, I define a trust score with four zones: "NO TRUST", "CANDICATE", "ACCEPTABLE", "GOOD"
+Distinguish between
+* the current clock time (Initially will be -1)
+* the actual candidate time  (Initially will be -1)
+* the last received RDS time
 
-1. only accept new time telegrams after a time gap (RDS Cooldown time) so we dont collect repetetive data from the same burst
-2. Compare new telegram with the time, calculated from the actual reference
-- If it is within a defined tolerance of some minutes, use the telegram as new reference and increase trust by 1
-- If it is out of the tolerance action depends on the trust zone:
-  - NO TRUST: set trust to 0 and use new telegram as reference (switch to new telegram)
-  - CANDIDATE or better: decrease trust by 2 but keep current reference (reject new telegram)
+For the candidate time and the clock time I keep track of a trust value (starting with 0=none and going to 20=best) and the timestamp of the last synchronization with the rds (0=none). For the current radio station there is also a failure counter starting with 0
 
-The clock uses the time only when the trust is at least ACCEPTABLE. When the trust is GOOD, the clock stops scanning for information in short intervals.
+When I receive a rds time signal the following rules will be applied
 
-This procedure may take a long time to get the valid time , but normally it will only be necessary during startup and change of sunlight saving time.
-
-Example: When the station sends a time telegram every minute without any disturbance, it will take 10 Minutes to reach ACCEPTABLE trust.
-
-This can be enhanced by tracking multiple values. (Not implemented yet)
-
-Another approach will be to switch to other stations after a number of unsuccesfull attemps.
+* Without any candidate, use it as candidate
+* with a candidate check the rds time it against calculated time progress of the candidate. 
+    * If the rds time is correct within 10 seconds, synchronize the candidtate and increase the trust to the candidate.
+    * if the derivation is too high 
+        * increase the failure counter of the radio station
+        * If  we dont have a minimum trust to the candidate, throw away the candidate and take RDS as new start point. Increase Failure counter of the stations
+        * With a miminmum trust ignore the RDS time but decrease the trust in the candidate
+* if the time since the last RDS Time is to long, increase the failure counter of the station
+* As soon as the trust to the candidate reaches a minimum threshold there is no clock time at all: copy candidate  and trust from the candidate to the clock values
+* keep on measuring, and always, when the trust in the candidate is equal or higher then the clock, copy the candidate to the clock.
+* sould the trust into the candidate decfrease, the system stick to the last clock value it trusted
+* should the failure counter for the radio reach a theshold, the system changes the channel.
